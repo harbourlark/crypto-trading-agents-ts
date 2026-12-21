@@ -87,18 +87,18 @@ Credentials are read from environment variables only: `CTA_BINANCE_API_KEY`, `CT
 
 ## Exchanges
 
-| Exchange | npm package | Analysis | Testnet execution |
-|---|---|---|---|
-| Binance | [`binance`](https://github.com/sieblyio/binance) | yes | yes, USD-M futures testnet |
-| Bybit | [`bybit-api`](https://github.com/sieblyio/bybit-api) | yes | yes, testnet |
-| OKX | [`okx-api`](https://github.com/sieblyio/okx-api) | yes | yes, demo trading |
-| Hyperliquid | [`@siebly/hyperliquid-api`](https://github.com/sieblyio/hyperliquid-api) | yes | yes, testnet |
-| Bitget | [`bitget-api`](https://github.com/sieblyio/bitget-api) | yes | dry run only |
-| Gate.io | [`gateio-api`](https://github.com/sieblyio/gateio-api) | yes | dry run only |
-| KuCoin | [`kucoin-api`](https://github.com/sieblyio/kucoin-api) | yes | dry run only |
-| Coinbase | [`coinbase-api`](https://github.com/sieblyio/coinbase-api) | yes | dry run only |
-| Kraken | [`@siebly/kraken-api`](https://github.com/sieblyio/kraken-api) | yes | dry run only |
-| HTX | [`@siebly/htx-api`](https://github.com/sieblyio/htx-api) | yes | dry run only |
+| Exchange | npm package | Analysis | Testnet execution | Docs |
+|---|---|---|---|------|
+| Binance | [`binance`](https://github.com/tiagosiebler/binance) | yes | yes, USD-M futures testnet | [docs.siebly.com/binance/](https://docs.siebly.com/binance/) |
+| Bybit | [`bybit-api`](https://github.com/tiagosiebler/bybit-api) | yes | yes, testnet | [docs.siebly.com/bybit/](https://docs.siebly.com/bybit/) |
+| OKX | [`okx-api`](https://github.com/tiagosiebler/okx-api) | yes | yes, demo trading | [docs.siebly.com/okx/](https://docs.siebly.com/okx/) |
+| Hyperliquid | [`@siebly/hyperliquid-api`](https://github.com/sieblyio/hyperliquid-api) | yes | yes, testnet | [docs.siebly.com/hyperliquid/](https://docs.siebly.com/hyperliquid/) |
+| Bitget | [`bitget-api`](https://github.com/tiagosiebler/bitget-api) | yes | dry run only | [docs.siebly.com/bitget/](https://docs.siebly.com/bitget/) |
+| Gate.io | [`gateio-api`](https://github.com/tiagosiebler/gateio-api) | yes | dry run only | [docs.siebly.com/gateio/](https://docs.siebly.com/gateio/) |
+| KuCoin | [`kucoin-api`](https://github.com/tiagosiebler/kucoin-api) | yes | dry run only | [docs.siebly.com/kucoin/](https://docs.siebly.com/kucoin/) |
+| Coinbase | [`coinbase-api`](https://github.com/tiagosiebler/coinbase-api) | yes | dry run only | [docs.siebly.com/coinbase/](https://docs.siebly.com/coinbase/) |
+| Kraken | [`@siebly/kraken-api`](https://github.com/sieblyio/kraken-api) | yes | dry run only | [docs.siebly.com/kraken/](https://docs.siebly.com/kraken/) |
+| HTX | [`@siebly/htx-api`](https://github.com/sieblyio/htx-api) | yes | dry run only | [docs.siebly.com/htx/](https://docs.siebly.com/htx/) |
 
 ## Library API
 
