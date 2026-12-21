@@ -25,6 +25,30 @@ export interface MarketAdapter {
   getHourlyCandles(base: string, hours: number): Promise<Candle[]>;
 }
 
+const clients = {
+  binance: undefined as BinanceUsdmClient | undefined,
+  bybit: undefined as BybitRest | undefined,
+  okx: undefined as OkxRest | undefined,
+  bitget: undefined as BitgetRest | undefined,
+  gateio: undefined as GateRest | undefined,
+  kucoin: undefined as KucoinFutures | undefined,
+  coinbase: undefined as CoinbaseAdvanced | undefined,
+  kraken: undefined as KrakenDerivatives | undefined,
+  htx: undefined as HtxFutures | undefined,
+  hyperliquid: undefined as HyperliquidRest | undefined,
+};
+
+const getBinanceClient = (): BinanceUsdmClient => (clients.binance ??= new BinanceUsdmClient());
+const getBybitClient = (): BybitRest => (clients.bybit ??= new BybitRest());
+const getOkxClient = (): OkxRest => (clients.okx ??= new OkxRest());
+const getBitgetClient = (): BitgetRest => (clients.bitget ??= new BitgetRest());
+const getGateClient = (): GateRest => (clients.gateio ??= new GateRest());
+const getKucoinClient = (): KucoinFutures => (clients.kucoin ??= new KucoinFutures());
+const getCoinbaseClient = (): CoinbaseAdvanced => (clients.coinbase ??= new CoinbaseAdvanced());
+const getKrakenClient = (): KrakenDerivatives => (clients.kraken ??= new KrakenDerivatives());
+const getHtxClient = (): HtxFutures => (clients.htx ??= new HtxFutures());
+const getHyperliquidClient = (): HyperliquidRest => (clients.hyperliquid ??= new HyperliquidRest());
+
 const cache = new TtlCache<unknown>(4000);
 
 function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -58,7 +82,7 @@ const binance: MarketAdapter = {
   id: "binance",
   async getTicker(base) {
     const contract = contractFor("binance", base);
-    const client = new BinanceUsdmClient();
+    const client = getBinanceClient();
     const [stats, mark, bookTicker] = await Promise.all([
       client.get24hrChangeStatistics({ symbol: contract }),
       cached("binance:marks", () => client.getMarkPrice()).catch(() => []),
@@ -89,11 +113,11 @@ const binance: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("binance", base);
-    const book = await new BinanceUsdmClient().getOrderBook({ symbol: contract, limit: 50 });
+    const book = await getBinanceClient().getOrderBook({ symbol: contract, limit: 50 });
     return { exchange: "binance", symbol: base, contract, ...normaliseBook(book.bids, book.asks, depth), time: toNum(book.T) ?? Date.now() };
   },
   async getFunding(bases) {
-    const marks = await cached("binance:marks", () => new BinanceUsdmClient().getMarkPrice());
+    const marks = await cached("binance:marks", () => getBinanceClient().getMarkPrice());
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("binance", base);
@@ -105,7 +129,7 @@ const binance: MarketAdapter = {
     return out;
   },
   async getHourlyCandles(base, hours) {
-    const rows = await new BinanceUsdmClient().getKlines({ symbol: contractFor("binance", base), interval: "1h", limit: Math.min(hours, 1000) });
+    const rows = await getBinanceClient().getKlines({ symbol: contractFor("binance", base), interval: "1h", limit: Math.min(hours, 1000) });
     return rows.map((k) => ({ time: Number(k[0]), open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), volume: toNum(k[5]) }));
   },
 };
@@ -116,7 +140,7 @@ const bybit: MarketAdapter = {
   id: "bybit",
   async getTicker(base) {
     const contract = contractFor("bybit", base);
-    const res = await new BybitRest().getTickers({ category: "linear", symbol: contract });
+    const res = await getBybitClient().getTickers({ category: "linear", symbol: contract });
     const row = res.result.list[0];
     if (!row) throw new Error(`Bybit has no linear perpetual ${contract}`);
     const last = requireNum(row.lastPrice, "Bybit last price");
@@ -143,11 +167,11 @@ const bybit: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("bybit", base);
-    const res = await new BybitRest().getOrderbook({ category: "linear", symbol: contract, limit: Math.min(Math.max(depth, 1), 200) });
+    const res = await getBybitClient().getOrderbook({ category: "linear", symbol: contract, limit: Math.min(Math.max(depth, 1), 200) });
     return { exchange: "bybit", symbol: base, contract, ...normaliseBook(res.result.b, res.result.a, depth), time: toNum(res.result.ts) ?? Date.now() };
   },
   async getFunding(bases) {
-    const res = await cached("bybit:linear", () => new BybitRest().getTickers({ category: "linear" }));
+    const res = await cached("bybit:linear", () => getBybitClient().getTickers({ category: "linear" }));
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("bybit", base);
@@ -159,7 +183,7 @@ const bybit: MarketAdapter = {
     return out;
   },
   async getHourlyCandles(base, hours) {
-    const res = await new BybitRest().getKline({ category: "linear", symbol: contractFor("bybit", base), interval: "60", limit: Math.min(hours, 1000) });
+    const res = await getBybitClient().getKline({ category: "linear", symbol: contractFor("bybit", base), interval: "60", limit: Math.min(hours, 1000) });
     return res.result.list
       .map((k) => ({ time: Number(k[0]), open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), volume: toNum(k[5]) }))
       .sort((a, b) => a.time - b.time);
@@ -172,7 +196,7 @@ const okx: MarketAdapter = {
   id: "okx",
   async getTicker(base) {
     const contract = contractFor("okx", base);
-    const client = new OkxRest();
+    const client = getOkxClient();
     const [rows, fundingRows] = await Promise.all([
       client.getTicker({ instId: contract }),
       client.getFundingRate({ instId: contract }).catch(() => []),
@@ -202,12 +226,12 @@ const okx: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("okx", base);
-    const rows = await new OkxRest().getOrderBook({ instId: contract, sz: String(Math.min(Math.max(depth, 1), 400)) });
+    const rows = await getOkxClient().getOrderBook({ instId: contract, sz: String(Math.min(Math.max(depth, 1), 400)) });
     const book = rows[0];
     return { exchange: "okx", symbol: base, contract, ...normaliseBook(book?.bids, book?.asks, depth), time: toNum(book?.ts) ?? Date.now() };
   },
   async getFunding(bases) {
-    const client = new OkxRest();
+    const client = getOkxClient();
     const results = await Promise.allSettled(bases.map(async (base) => {
       const contract = contractFor("okx", base);
       const row = (await client.getFundingRate({ instId: contract }))[0];
@@ -217,7 +241,7 @@ const okx: MarketAdapter = {
     return results.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
   },
   async getHourlyCandles(base, hours) {
-    const rows = await new OkxRest().getCandles({ instId: contractFor("okx", base), bar: "1H", limit: String(Math.min(hours, 300)) });
+    const rows = await getOkxClient().getCandles({ instId: contractFor("okx", base), bar: "1H", limit: String(Math.min(hours, 300)) });
     return rows
       .map((k) => ({ time: Number(k[0]), open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), volume: toNum(k[6] ?? k[5]) }))
       .sort((a, b) => a.time - b.time);
@@ -230,7 +254,7 @@ const bitget: MarketAdapter = {
   id: "bitget",
   async getTicker(base) {
     const contract = contractFor("bitget", base);
-    const res = await new BitgetRest().getFuturesTicker({ symbol: contract, productType: "USDT-FUTURES" });
+    const res = await getBitgetClient().getFuturesTicker({ symbol: contract, productType: "USDT-FUTURES" });
     const row = res.data[0];
     if (!row) throw new Error(`Bitget has no USDT perpetual ${contract}`);
     const last = requireNum(row.lastPr, "Bitget last price");
@@ -256,11 +280,11 @@ const bitget: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("bitget", base);
-    const res = await new BitgetRest().getFuturesMergeDepth({ symbol: contract, productType: "USDT-FUTURES", limit: "50" });
+    const res = await getBitgetClient().getFuturesMergeDepth({ symbol: contract, productType: "USDT-FUTURES", limit: "50" });
     return { exchange: "bitget", symbol: base, contract, ...normaliseBook(res.data.bids, res.data.asks, depth), time: toNum(res.data.ts) ?? Date.now() };
   },
   async getFunding(bases) {
-    const res = await cached("bitget:tickers", () => new BitgetRest().getFuturesAllTickers({ productType: "USDT-FUTURES" }));
+    const res = await cached("bitget:tickers", () => getBitgetClient().getFuturesAllTickers({ productType: "USDT-FUTURES" }));
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("bitget", base);
@@ -272,7 +296,7 @@ const bitget: MarketAdapter = {
     return out;
   },
   async getHourlyCandles(base, hours) {
-    const res = await new BitgetRest().getFuturesCandles({ symbol: contractFor("bitget", base), productType: "USDT-FUTURES", granularity: "1H", limit: String(Math.min(hours, 1000)) });
+    const res = await getBitgetClient().getFuturesCandles({ symbol: contractFor("bitget", base), productType: "USDT-FUTURES", granularity: "1H", limit: String(Math.min(hours, 1000)) });
     return res.data
       .map((k) => ({ time: Number(k[0]), open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), volume: toNum(k[5]) }))
       .sort((a, b) => a.time - b.time);
@@ -285,7 +309,7 @@ const gateio: MarketAdapter = {
   id: "gateio",
   async getTicker(base) {
     const contract = contractFor("gateio", base);
-    const rows = await new GateRest().getFuturesTickers({ settle: "usdt", contract });
+    const rows = await getGateClient().getFuturesTickers({ settle: "usdt", contract });
     const row = rows[0];
     if (!row) throw new Error(`Gate.io has no USDT perpetual ${contract}`);
     const last = requireNum(row.last, "Gate.io last price");
@@ -309,11 +333,11 @@ const gateio: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("gateio", base);
-    const book = await new GateRest().getFuturesOrderBook({ settle: "usdt", contract, limit: Math.min(Math.max(depth, 1), 100) });
+    const book = await getGateClient().getFuturesOrderBook({ settle: "usdt", contract, limit: Math.min(Math.max(depth, 1), 100) });
     return { exchange: "gateio", symbol: base, contract, ...normaliseBook(book.bids, book.asks, depth), time: Math.round((toNum(book.current) ?? Date.now() / 1000) * 1000) };
   },
   async getFunding(bases) {
-    const rows = await cached("gateio:tickers", () => new GateRest().getFuturesTickers({ settle: "usdt" }));
+    const rows = await cached("gateio:tickers", () => getGateClient().getFuturesTickers({ settle: "usdt" }));
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("gateio", base);
@@ -325,7 +349,7 @@ const gateio: MarketAdapter = {
     return out;
   },
   async getHourlyCandles(base, hours) {
-    const rows = await new GateRest().getFuturesCandles({ settle: "usdt", contract: contractFor("gateio", base), interval: "1h", limit: Math.min(hours, 1000) });
+    const rows = await getGateClient().getFuturesCandles({ settle: "usdt", contract: contractFor("gateio", base), interval: "1h", limit: Math.min(hours, 1000) });
     return rows
       .map((k) => ({ time: Number(k.t) * 1000, open: Number(k.o), high: Number(k.h), low: Number(k.l), close: Number(k.c), volume: toNum(k.v) }))
       .sort((a, b) => a.time - b.time);
@@ -348,7 +372,7 @@ interface KucoinContractStats {
 }
 
 async function kucoinContracts(): Promise<KucoinContractStats[]> {
-  const res = await cached("kucoin:symbols", () => new KucoinFutures().getSymbols());
+  const res = await cached("kucoin:symbols", () => getKucoinClient().getSymbols());
   return res.data as unknown as KucoinContractStats[];
 }
 
@@ -356,7 +380,7 @@ const kucoin: MarketAdapter = {
   id: "kucoin",
   async getTicker(base) {
     const contract = contractFor("kucoin", base);
-    const client = new KucoinFutures();
+    const client = getKucoinClient();
     const [ticker, contracts] = await Promise.all([client.getTicker({ symbol: contract }), kucoinContracts().catch(() => [])]);
     const row = ticker.data;
     const stats = contracts.find((c) => c.symbol === contract);
@@ -383,7 +407,7 @@ const kucoin: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("kucoin", base);
-    const res = await new KucoinFutures().getPartOrderBookLevel2Depth20({ symbol: contract });
+    const res = await getKucoinClient().getPartOrderBookLevel2Depth20({ symbol: contract });
     return { exchange: "kucoin", symbol: base, contract, ...normaliseBook(res.data.bids, res.data.asks, depth), time: Date.now() };
   },
   async getFunding(bases) {
@@ -406,7 +430,7 @@ const kucoin: MarketAdapter = {
   async getHourlyCandles(base, hours) {
     const to = Date.now();
     const from = to - Math.min(hours, 200) * 3_600_000;
-    const res = await new KucoinFutures().getKlines({ symbol: contractFor("kucoin", base), granularity: 60, from, to });
+    const res = await getKucoinClient().getKlines({ symbol: contractFor("kucoin", base), granularity: 60, from, to });
     return res.data
       .map((k) => ({ time: Number(k[0]), open: Number(k[1]), high: Number(k[2]), low: Number(k[3]), close: Number(k[4]), volume: toNum(k[5]) }))
       .sort((a, b) => a.time - b.time);
@@ -432,7 +456,7 @@ interface CoinbaseFutureProduct {
 }
 
 async function coinbaseFutures(): Promise<CoinbaseFutureProduct[]> {
-  const res = await cached("coinbase:futures", () => new CoinbaseAdvanced().getPublicProducts({ product_type: "FUTURE", limit: 1000 }));
+  const res = await cached("coinbase:futures", () => getCoinbaseClient().getPublicProducts({ product_type: "FUTURE", limit: 1000 }));
   return res.products as unknown as CoinbaseFutureProduct[];
 }
 
@@ -473,7 +497,7 @@ const coinbase: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const product = await coinbasePerp(base);
-    const res = await new CoinbaseAdvanced().getPublicProductBook({ product_id: product.product_id, limit: Math.min(Math.max(depth, 1), 100) });
+    const res = await getCoinbaseClient().getPublicProductBook({ product_id: product.product_id, limit: Math.min(Math.max(depth, 1), 100) });
     const book = res.pricebook;
     const time = book.time ? Date.parse(book.time) : Date.now();
     return { exchange: "coinbase", symbol: base, contract: product.product_id, ...normaliseBook(book.bids, book.asks, depth), time: Number.isFinite(time) ? time : Date.now() };
@@ -497,7 +521,7 @@ const coinbase: MarketAdapter = {
     const product = await coinbasePerp(base);
     const end = Math.floor(Date.now() / 1000);
     const start = end - Math.min(hours, 300) * 3600;
-    const res = await new CoinbaseAdvanced().getPublicProductCandles({ product_id: product.product_id, start: String(start), end: String(end), granularity: "ONE_HOUR" });
+    const res = await getCoinbaseClient().getPublicProductCandles({ product_id: product.product_id, start: String(start), end: String(end), granularity: "ONE_HOUR" });
     return res.candles
       .map((k) => ({ time: Number(k.start) * 1000, open: Number(k.open), high: Number(k.high), low: Number(k.low), close: Number(k.close), volume: toNum(k.volume) }))
       .sort((a, b) => a.time - b.time);
@@ -510,7 +534,7 @@ const kraken: MarketAdapter = {
   id: "kraken",
   async getTicker(base) {
     const contract = contractFor("kraken", base);
-    const res = await new KrakenDerivatives().getTicker({ symbol: contract });
+    const res = await getKrakenClient().getTicker({ symbol: contract });
     const row = res.ticker;
     if (!row) throw new Error(`Kraken Futures has no perpetual ${contract}`);
     const last = requireNum(row.last ?? row.markPrice, "Kraken last price");
@@ -536,11 +560,11 @@ const kraken: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("kraken", base);
-    const res = await new KrakenDerivatives().getOrderbook({ symbol: contract });
+    const res = await getKrakenClient().getOrderbook({ symbol: contract });
     return { exchange: "kraken", symbol: base, contract, ...normaliseBook(res.orderBook.bids, res.orderBook.asks, depth), time: Date.now() };
   },
   async getFunding(bases) {
-    const res = await cached("kraken:tickers", () => new KrakenDerivatives().getTickers());
+    const res = await cached("kraken:tickers", () => getKrakenClient().getTickers());
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("kraken", base);
@@ -564,7 +588,7 @@ const htx: MarketAdapter = {
   id: "htx",
   async getTicker(base) {
     const contract = contractFor("htx", base);
-    const client = new HtxFutures();
+    const client = getHtxClient();
     const [res, rates] = await Promise.all([
       client.getLinearSwapTicker({ contract_code: contract }),
       cached("htx:funding", () => client.getLinearSwapFundingRates()).catch(() => null),
@@ -592,11 +616,11 @@ const htx: MarketAdapter = {
   },
   async getOrderBook(base, depth) {
     const contract = contractFor("htx", base);
-    const res = await new HtxFutures().getLinearSwapMarketDepth({ contract_code: contract, type: "step0" });
+    const res = await getHtxClient().getLinearSwapMarketDepth({ contract_code: contract, type: "step0" });
     return { exchange: "htx", symbol: base, contract, ...normaliseBook(res.tick?.bids, res.tick?.asks, depth), time: toNum(res.tick?.ts) ?? Date.now() };
   },
   async getFunding(bases) {
-    const res = await cached("htx:funding", () => new HtxFutures().getLinearSwapFundingRates());
+    const res = await cached("htx:funding", () => getHtxClient().getLinearSwapFundingRates());
     const out: FundingRate[] = [];
     for (const base of bases) {
       const contract = contractFor("htx", base);
@@ -608,7 +632,7 @@ const htx: MarketAdapter = {
     return out;
   },
   async getHourlyCandles(base, hours) {
-    const res = await new HtxFutures().getLinearSwapKlines({ contract_code: contractFor("htx", base), period: "60min", size: Math.min(hours, 1000) });
+    const res = await getHtxClient().getLinearSwapKlines({ contract_code: contractFor("htx", base), period: "60min", size: Math.min(hours, 1000) });
     return res.data
       .map((k) => ({ time: Number(k.id) * 1000, open: Number(k.open), high: Number(k.high), low: Number(k.low), close: Number(k.close), volume: toNum(k.amount) }))
       .sort((a, b) => a.time - b.time);
@@ -618,7 +642,7 @@ const htx: MarketAdapter = {
 // ------------------------------------------------------------ Hyperliquid
 
 async function hyperliquidContexts() {
-  return cached("hyperliquid:ctx", () => new HyperliquidRest().getPerpAssetContexts());
+  return cached("hyperliquid:ctx", () => getHyperliquidClient().getPerpAssetContexts());
 }
 
 const hyperliquid: MarketAdapter = {
@@ -646,7 +670,7 @@ const hyperliquid: MarketAdapter = {
     };
   },
   async getOrderBook(base, depth) {
-    const book = await new HyperliquidRest().getOrderBook({ coin: base });
+    const book = await getHyperliquidClient().getOrderBook({ coin: base });
     if (!book) throw new Error(`Hyperliquid has no order book for ${base}`);
     const [bids, asks] = book.levels;
     return { exchange: "hyperliquid", symbol: base, contract: base, ...normaliseBook(bids, asks, depth), time: toNum(book.time) ?? Date.now() };
@@ -665,7 +689,7 @@ const hyperliquid: MarketAdapter = {
   },
   async getHourlyCandles(base, hours) {
     const endTime = Date.now();
-    const rows = await new HyperliquidRest().getCandles({ coin: base, interval: "1h", startTime: endTime - Math.min(hours, 1000) * 3_600_000, endTime });
+    const rows = await getHyperliquidClient().getCandles({ coin: base, interval: "1h", startTime: endTime - Math.min(hours, 1000) * 3_600_000, endTime });
     return rows
       .map((k) => ({ time: Number(k.t), open: Number(k.o), high: Number(k.h), low: Number(k.l), close: Number(k.c), volume: toNum(k.v) }))
       .sort((a, b) => a.time - b.time);

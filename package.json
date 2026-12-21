@@ -1,6 +1,6 @@
 {
   "name": "crypto-trading-agents-ts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Multi-agent crypto market analysis and testnet-first execution framework in TypeScript, powered by the Siebly exchange SDKs, with a deterministic pre-trade risk gate.",
   "type": "module",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test dist/tests/*.test.js",
-    "start": "node dist/cli.js"
+    "start": "node dist/src/cli.js"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -48,5 +48,23 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/harbourlark/crypto-trading-agents-ts.git"
-  }
+  },
+  "homepage": "https://docs.siebly.com/",
+  "keywords": [
+    "crypto",
+    "trading-agents",
+    "ai-agents",
+    "hyperliquid",
+    "binance",
+    "bybit",
+    "okx",
+    "bitget",
+    "kucoin",
+    "gateio",
+    "coinbase",
+    "kraken",
+    "htx",
+    "typescript",
+    "siebly"
+  ]
 }

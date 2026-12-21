@@ -83,7 +83,7 @@ A hold proposal is rejected with `action_required` and nothing else is checked.
 | `testnet` | Sends a market order to the exchange testnet (Binance, Bybit, Hyperliquid) or OKX demo trading, if the gate passed. |
 | `mainnet` | Refused unless `CTA_ALLOW_MAINNET=yes` is set, both in the gate and again in the executor. |
 
-Credentials are read from environment variables only: `CTA_BINANCE_API_KEY`, `CTA_BINANCE_API_SECRET`, `CTA_BYBIT_API_KEY`, `CTA_BYBIT_API_SECRET`, `CTA_OKX_API_KEY`, `CTA_OKX_API_SECRET`, `CTA_OKX_PASSPHRASE`, and `CTA_HYPERLIQUID_PRIVATE_KEY` (an API wallet key). For the other six exchanges, analysis and dry runs work and testnet execution reports that order placement is not implemented.
+Credentials are read from environment variables only: `CTA_BINANCE_API_KEY`, `CTA_BINANCE_API_SECRET`, `CTA_BYBIT_API_KEY`, `CTA_BYBIT_API_SECRET`, `CTA_OKX_API_KEY`, `CTA_OKX_API_SECRET`, `CTA_OKX_PASSPHRASE`, and `CTA_HYPERLIQUID_PRIVATE_KEY` (an API wallet key). When using exchange API keys for testnet or mainnet execution, always apply strict IP whitelists and grant each key only the minimum permissions needed for the required capabilities (never enable withdrawals). For the other six exchanges, analysis and dry runs work and testnet execution reports that order placement is not implemented.
 
 ## Exchanges
 
@@ -144,8 +144,8 @@ This is software for research and testing. Analyst scores describe market data a
 ## Links
 
 - Siebly: [siebly.io](https://siebly.io/) and [siebly.com](https://siebly.com/)
-- SDK documentation: [docs.siebly.com](https://docs.siebly.com/)
-- Related: [crypto-exchange-mcp-server](https://github.com/harbourlark/crypto-exchange-mcp-server)
+- SDK documentation: [docs.siebly.com](https://docs.siebly.com/) and [Hyperliquid SDK docs](https://docs.siebly.com/hyperliquid/)
+- Related: [hyperliquid-api-mcp](https://github.com/harbourlark/hyperliquid-api-mcp) and [crypto-exchange-mcp-server](https://github.com/harbourlark/crypto-exchange-mcp-server)
 
 ## Licence
 
