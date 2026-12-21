@@ -1,0 +1,52 @@
+{
+  "name": "crypto-trading-agents-ts",
+  "version": "0.1.0",
+  "description": "Multi-agent crypto market analysis and testnet-first execution framework in TypeScript, powered by the Siebly exchange SDKs, with a deterministic pre-trade risk gate.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "bin": {
+    "crypto-trading-agents": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@siebly/htx-api": "^1.1.0",
+    "@siebly/hyperliquid-api": "^1.0.5",
+    "@siebly/kraken-api": "^1.2.0",
+    "binance": "^3.7.0",
+    "bitget-api": "^3.3.0",
+    "bybit-api": "^4.9.0",
+    "coinbase-api": "^1.4.0",
+    "gateio-api": "^1.7.0",
+    "kucoin-api": "^2.7.0",
+    "okx-api": "^3.2.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harbourlark/crypto-trading-agents-ts.git"
+  }
+}
