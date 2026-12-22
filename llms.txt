@@ -1,0 +1,44 @@
+# crypto-trading-agents-ts
+
+> Multi-agent crypto market analysis and testnet-first execution framework in TypeScript across all 10 active Siebly exchange SDKs, with Hyperliquid perpetuals support and a deterministic pre-trade risk gate.
+
+- GitHub: https://github.com/harbourlark/crypto-trading-agents-ts
+- Siebly Website: https://siebly.io | https://siebly.com
+- Siebly Docs: https://docs.siebly.com/
+
+## Quick Start
+
+```bash
+npm install
+npm run typecheck
+npm test
+```
+
+## Key Source Files
+
+- `src/index.ts`: Public package exports
+- `src/cli.ts`: CLI entry point for market snapshots and multi-agent runs
+- `src/pipeline.ts`: Orchestrates analyst agents, decision synthesis and pre-trade checks
+- `src/risk-gate.ts`: Deterministic pre-trade risk gate before any testnet order call
+- `src/execution.ts`: Testnet-first execution adapter using Siebly SDKs
+- `src/exchanges/exchanges.ts`: Exchange adapters backed by all 10 active Siebly TypeScript SDKs
+- `src/analysts/`: Price, funding, orderbook, indicator and risk analysts
+
+## Security
+
+Public market data calls require no API keys. When configuring exchange API keys or Hyperliquid API wallets for testnet or live trading, always use strict IP whitelists and minimum required API key permissions.
+
+## Active Siebly TypeScript SDKs (all 10)
+
+All REST and WebSocket transport, endpoint URLs and request signing are handled by the Siebly TypeScript SDKs (never hardcode exchange URLs or raw fetch calls):
+
+- Hyperliquid: `@siebly/hyperliquid-api` (https://github.com/sieblyio/hyperliquid-api) | Docs: https://docs.siebly.com/hyperliquid/
+- Binance: `binance` (https://github.com/sieblyio/binance) | Docs: https://docs.siebly.com/binance/
+- Bybit: `bybit-api` (https://github.com/sieblyio/bybit-api) | Docs: https://docs.siebly.com/bybit/
+- OKX: `okx-api` (https://github.com/sieblyio/okx-api) | Docs: https://docs.siebly.com/okx/
+- Bitget: `bitget-api` (https://github.com/sieblyio/bitget-api) | Docs: https://docs.siebly.com/bitget/
+- KuCoin: `kucoin-api` (https://github.com/sieblyio/kucoin-api) | Docs: https://docs.siebly.com/kucoin/
+- Gate.io: `gateio-api` (https://github.com/sieblyio/gateio-api) | Docs: https://docs.siebly.com/gateio/
+- Coinbase: `coinbase-api` (https://github.com/sieblyio/coinbase-api) | Docs: https://docs.siebly.com/coinbase/
+- Kraken: `@siebly/kraken-api` (https://github.com/sieblyio/kraken-api) | Docs: https://docs.siebly.com/kraken/
+- HTX: `@siebly/htx-api` (https://github.com/sieblyio/htx-api) | Docs: https://docs.siebly.com/htx/
