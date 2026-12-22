@@ -117,11 +117,29 @@ console.log(result.proposal.action, result.risk.decision, result.execution.statu
 
 Pass a custom `source` to feed recorded snapshots, which is how the unit tests run without network access.
 
+### Pure analytics subpath (`crypto-trading-agents-ts/analytics`)
+
+Import the zero-network analytics helpers directly when aggregating proposals across exchanges or auditing risk gate decisions:
+
+```ts
+import {
+  computeAnalystAgreement,
+  rankVenuesByRiskScore,
+  summariseMultiVenueProposals,
+  summariseRiskGateAudit,
+} from "crypto-trading-agents-ts/analytics";
+
+const consensus = summariseMultiVenueProposals(results);
+const ranked = rankVenuesByRiskScore(results);
+const audit = summariseRiskGateAudit(results.map((r) => r.risk));
+```
+
 ## CLI
 
 ```
 crypto-trading-agents analyse <symbol> [--exchange binance] [--json]
 crypto-trading-agents run <symbol> [--exchange binance] [--mode dry-run|testnet|mainnet] [--json]
+crypto-trading-agents compare <symbol> [--exchanges hyperliquid,okx,kraken] [--json]
 crypto-trading-agents exchanges
 
   --max-notional <n>   max order notional (default 250)
@@ -135,6 +153,7 @@ crypto-trading-agents exchanges
 ```bash
 npm run typecheck   # strict tsc --noEmit
 npm test            # builds, then runs node --test
+npm run smoke       # live keyless mainnet smoke check (Hyperliquid, OKX, Kraken)
 ```
 
 ## Disclaimer

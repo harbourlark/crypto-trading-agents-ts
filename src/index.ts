@@ -8,6 +8,17 @@ export { OrderBookAnalyst } from "./analysts/orderbook.js";
 export { FundingAnalyst } from "./analysts/funding.js";
 export { RiskManagerAnalyst } from "./analysts/risk.js";
 export { ema, rsi, sma, realisedVolatilityPct } from "./analysts/indicators.js";
+export {
+  computeAnalystAgreement,
+  summariseMultiVenueProposals,
+  rankVenuesByRiskScore,
+  summariseRiskGateAudit,
+  type VenueAnalysisResult,
+  type AnalystAgreementSummary,
+  type MultiVenueProposalSummary,
+  type RankedVenueRisk,
+  type RiskGateAuditSummary,
+} from "./analytics.js";
 export { ADAPTERS } from "./exchanges/exchanges.js";
 export { EXCHANGES, EXCHANGE_IDS } from "./exchanges/types.js";
 export { parseSymbol, parseExchange, contractFor } from "./exchanges/symbols.js";
