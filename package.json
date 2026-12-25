@@ -23,7 +23,8 @@
     "dist",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "llms.txt"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -79,6 +80,13 @@
     "hyperliquid-javascript-sdk",
     "binance-api",
     "binance-typescript-sdk",
-    "crypto-exchange-api"
+    "crypto-exchange-api",
+    "hyperliquid api",
+    "hyperliquid sdk",
+    "hyperliquid typescript sdk",
+    "hyperliquid javascript sdk",
+    "binance api",
+    "binance typescript sdk",
+    "crypto exchange api"
   ]
 }
